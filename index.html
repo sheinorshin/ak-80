@@ -45,7 +45,14 @@ body{font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
 #snd .wav{display:none}#snd.on .wav{display:inline}#snd.on .off{display:none}
 #snd:hover,#snd:focus-visible,#snd:active{opacity:.85}
 #snd:focus-visible{outline:2px solid var(--red);outline-offset:2px}
-.atshelf #snd{opacity:.5}.nogl #snd{display:none}
+.atshelf #snd{opacity:.5}.nogl #snd,.nogl #vol{display:none}
+#vol{position:fixed;left:calc(max(8px,env(safe-area-inset-left)) + 46px);top:calc(max(6px,env(safe-area-inset-top)) + 12px);z-index:4;width:96px;height:20px;margin:0;padding:0;background:transparent;opacity:0;pointer-events:none;transition:opacity .35s ease;-webkit-appearance:none;appearance:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#vol.show{opacity:.55;pointer-events:auto}#vol.show:hover,#vol.show:focus-visible,#vol.show:active{opacity:.85}
+#vol::-webkit-slider-runnable-track{height:2px;background:rgba(236,230,216,.55);border-radius:1px;box-shadow:0 0 3px rgba(15,16,20,.6)}
+#vol::-moz-range-track{height:2px;background:rgba(236,230,216,.55);border-radius:1px}
+#vol::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;margin-top:-6px;border-radius:50%;background:var(--paper);border:0;box-shadow:0 0 3px rgba(15,16,20,.7)}
+#vol::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--paper);border:0}
+#vol:focus-visible{outline:2px solid var(--red);outline-offset:3px}
 #toShelf:hover{background:rgba(15,16,20,.78)}
 #toShelf:focus-visible{outline:2px solid var(--red);outline-offset:3px}
 .atshelf #toShelf,.nogl #toShelf{opacity:0;pointer-events:none}
@@ -73,6 +80,7 @@ footer a:focus-visible{outline:2px solid var(--red);outline-offset:4px}
 <nav id="shelf" aria-label="Оның сайттары"></nav>
 <div id="bkcap" aria-hidden="true"><b></b><span></span><em></em></div>
 <button id="snd" type="button" aria-pressed="false" aria-label="Дыбысты қосу" title="Дыбыс"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="spk" d="M4 9.5h3.2L12 5.5v13l-4.8-4H4z"/><path class="wav" d="M15.2 9.2c1.2 1.6 1.2 4 0 5.6M17.8 6.8c2.5 3 2.5 7.4 0 10.4"/><path class="off" d="M15.5 9.5l5 5M20.5 9.5l-5 5"/></svg></button>
+<input id="vol" type="range" min="0" max="100" step="1" value="60" aria-label="Дыбыс деңгейі" title="Дыбыс деңгейі" tabindex="-1">
 <button id="toShelf" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3h3v14H3zM7.5 3h3v14h-3zM12 4.2l2.8-.8 3.4 12.6-2.8.8z"/></svg>Сөреге өту</button>
 <div id="veil"></div>
 <main id="track"></main>
@@ -2764,7 +2772,7 @@ async function start() {
   const html = document.documentElement;
   const stopHold = () => { clearTimeout(holdTimer); holding = false; html.classList.remove('playing'); };
   const armHold = () => { clearTimeout(holdTimer); playing = false; holdTimer = setTimeout(() => { holding = true; html.classList.add('playing'); }, 180); };
-  const skip = el => el && el.closest && el.closest('a,button,footer,#sites,#shelf');
+  const skip = el => el && el.closest && el.closest('a,button,input,footer,#sites,#shelf');
   addEventListener('touchstart', e => {
     if (e.touches.length !== 1 || skip(e.target)) return stopHold();
     sx = e.touches[0].clientX; sy = e.touches[0].clientY; armHold();
@@ -2817,6 +2825,16 @@ async function start() {
     const btn = $('#snd'), KEY = 'mom-site-sound';
     let ac = null, master = null, on = false, armed = false, P = 0, lastP = -1, lastT = 0, vel = 0, timer = 0, flips = -1, cover = -1, nextStep = 0, stepN = 0;
     const L = {};
+    const vol = $('#vol'), VKEY = 'mom-site-volume';
+    let V = 60; try { const v = parseInt(localStorage.getItem(VKEY), 10); if (v >= 0 && v <= 100) V = v; } catch (e) {} vol.value = V;
+    const lvl = () => .9 * Math.pow(V / 100, 2);              // 60 (the default) is about a third of the first beta's level
+    let hideT = 0;
+    function showVol(ms) { vol.classList.add('show'); vol.tabIndex = 0; clearTimeout(hideT); if (ms) hideT = setTimeout(() => { if (document.activeElement !== vol) { vol.classList.remove('show'); vol.tabIndex = -1; } }, ms); }
+    vol.addEventListener('input', () => { V = +vol.value; try { localStorage.setItem(VKEY, String(V)); } catch (e) {} if (ac && on) master.gain.setTargetAtTime(lvl(), ac.currentTime, .08); showVol(2600); });
+    for (const ev of ['pointerdown', 'touchstart', 'wheel']) vol.addEventListener(ev, e => { e.stopPropagation(); showVol(2600); }, { passive: true });
+    vol.addEventListener('blur', () => showVol(1200));
+    btn.addEventListener('pointerenter', () => showVol(2600)); btn.addEventListener('focus', () => showVol(2600));
+    vol.addEventListener('pointerenter', () => showVol(0)); vol.addEventListener('pointerleave', () => showVol(1600));
     const store = v => { try { localStorage.setItem(KEY, v ? '1' : '0'); } catch (e) {} };
     const wanted = () => { try { return localStorage.getItem(KEY) === '1'; } catch (e) { return false; } };
     function ui() { btn.classList.toggle('on', on || armed); btn.setAttribute('aria-pressed', String(on || armed)); btn.setAttribute('aria-label', on || armed ? 'Дыбысты өшіру' : 'Дыбысты қосу'); btn.title = on || armed ? 'Дыбысты өшіру' : 'Дыбыс'; }
@@ -2839,22 +2857,43 @@ async function start() {
       if (swell) { sw.gain.value = 1 - swell; lfo(swellHz || .09, swell, sw.gain); }
       L[name] = out;
     }
+    // irregular gusts: a slow random curve (not a sine), so wind, snow and sand never breathe like waves
+    let GB;
+    function gustBuf() {
+      const sr = 8000, sec = 30, b = ac.createBuffer(1, sr * sec, sr), d = b.getChannelData(0);
+      let i = 0, a = Math.random() * 2 - 1;
+      while (i < d.length) {
+        const len = (sr * (.35 + Math.random() * 1.6)) | 0, z = Math.random() < .25 ? .7 + Math.random() * .3 : Math.random() * 1.4 - .9;
+        for (let k = 0; k < len && i < d.length; k++, i++) { const u = k / len, e = u * u * (3 - 2 * u); d[i] = a + (z - a) * e; }
+        a = z;
+      }
+      return b;
+    }
+    function gust() { const s = src(GB, true); s.playbackRate.value = .7 + Math.random() * .6; s.start(0, Math.random() * 30); return s; }
+    function wind(name, b, type, f, q, sweep, depth, g) {
+      const s = src(b, true), fl = F(type, f, q), sw = G(1 - depth * .55), out = G(0);
+      chain(s, fl, sw, out, master); s.start(0, Math.random() * b.duration);
+      g = g || gust(); const gd = G(depth * .45), gf = G(sweep); g.connect(gd); gd.connect(sw.gain); g.connect(gf); gf.connect(fl.frequency);
+      L[name] = out; return g;
+    }
     function build() {
       ac = new (window.AudioContext || window.webkitAudioContext)();
       NB = buf(2, false); BB = buf(4, true);
       master = G(0); const comp = ac.createDynamicsCompressor(); comp.threshold.value = -26; comp.ratio.value = 6;
       master.connect(comp); comp.connect(ac.destination);
-      bed('roomWind', NB, 'bandpass', 700, .6, 260, .45, .07);
-      bed('town', BB, 'lowpass', 220, .7, 0, .2, .05);
-      bed('snow', NB, 'bandpass', 1500, .9, 500, .55, .11);
+      GB = gustBuf();
+      wind('roomWind', NB, 'bandpass', 950, .8, 320, .8);
+      wind('town', NB, 'bandpass', 520, 1.6, 60, .3);
+      wind('snow', NB, 'bandpass', 2300, 1, 700, .85);
       bed('fire', BB, 'lowpass', 420, .8, 80, .3, 1.7);
       bed('surf', BB, 'lowpass', 750, .7, 150, .75, .12);
       bed('foam', NB, 'bandpass', 2600, .5, 400, .8, .12);
       bed('crowd', NB, 'bandpass', 600, 2.5, 120, .4, .23);
       bed('crowd2', NB, 'bandpass', 1500, 3, 300, .5, .31);
-      bed('desert', NB, 'bandpass', 380, .7, 140, .5, .08);
-      bed('mount', NB, 'bandpass', 620, 1.1, 260, .6, .1);
-      bed('ash', NB, 'bandpass', 300, .8, 90, .4, .06);
+      { const g = wind('desert', NB, 'bandpass', 1000, .9, 350, .85);   // dry wind, and sand hissing along the dunes with the same gusts
+        wind('sand', NB, 'highpass', 4200, .7, 900, .95, g); }
+      wind('mount', NB, 'bandpass', 1350, 2.2, 450, .85);
+      wind('ash', NB, 'bandpass', 760, .9, 200, .6);
       bed('brush', NB, 'bandpass', 1800, .7, 500, 0);
       { const out = G(0), fl = F('lowpass', 230, .8);                     // bombers far off: two slow engines beating against each other
         for (const hz of [71, 72.3, 108.4]) { const o = ac.createOscillator(); o.type = 'sawtooth'; o.frequency.value = hz; o.connect(fl); o.start(); }
@@ -2902,8 +2941,8 @@ async function start() {
       } else { const m = seg(Q, .885, .915); w.war = 1 - m; w.room = m * (1 - .5 * seg(Q, .93, .99)); tr = Math.sin(Math.PI * m); }
       return { w, tr, gust, p: -1 };
     }
-    const LV = { roomWind: ['room', .1], town: ['room', .1], snow: ['stone', .17], fire: ['stone', .2], surf: ['alex', .3], foam: ['alex', .07],
-      crowd: ['rome', .15], crowd2: ['rome', .06], desert: ['silk', .2], mount: ['wall', .2], ash: ['war', .13], drone: ['war', .05] };
+    const LV = { roomWind: ['room', .1], town: ['room', .05], snow: ['stone', .17], fire: ['stone', .2], surf: ['alex', .3], foam: ['alex', .07],
+      crowd: ['rome', .15], crowd2: ['rome', .06], desert: ['silk', .16], sand: ['silk', .09], mount: ['wall', .17], ash: ['war', .13], drone: ['war', .05] };
     const RATE = { bird: ['room', .45], crackle: ['stone', 11], gull: ['alex', .22], bell: ['silk', .55], crow: ['wall', .13], flag: ['wall', .3], boom: ['war', .1] };
     function tick() {
       if (!ac || !on) return;
@@ -2928,7 +2967,7 @@ async function start() {
     function start() {
       if (!ac) build();
       ac.resume(); on = true; armed = false; lastP = -1; cover = flips = -1; lastT = performance.now();
-      master.gain.cancelScheduledValues(ac.currentTime); master.gain.setTargetAtTime(.36, ac.currentTime, 1.1);   // gentle ~3 s fade in, 40% of the old level
+      master.gain.cancelScheduledValues(ac.currentTime); master.gain.setTargetAtTime(lvl(), ac.currentTime, 1.1);   // gentle ~3 s fade in
       if (!timer) timer = setInterval(tick, 50);
       ui();
     }
@@ -2937,10 +2976,10 @@ async function start() {
       if (ac) { master.gain.setTargetAtTime(0, ac.currentTime, .15); setTimeout(() => { if (!on && ac) ac.suspend(); }, 700); }
       clearInterval(timer); timer = 0;
     }
-    btn.addEventListener('click', e => { e.stopPropagation(); if (on || armed) { stop(); store(false); } else { start(); store(true); } });
+    btn.addEventListener('click', e => { e.stopPropagation(); if (on || armed) { stop(); store(false); } else { start(); store(true); showVol(3200); } });
     // remembered as on: browsers only allow sound after a touch or key, so wait for the first one
     if (wanted()) { armed = true; ui();
-      const go = e => { if (btn.contains(e.target)) return; if (armed) start(); removeEventListener('pointerdown', go, true); removeEventListener('keydown', go, true); };
+      const go = e => { if (btn.contains(e.target) || e.target === vol) return; if (armed) start(); removeEventListener('pointerdown', go, true); removeEventListener('keydown', go, true); };
       addEventListener('pointerdown', go, true); addEventListener('keydown', go, true); }
     else ui();
     document.addEventListener('visibilitychange', () => { if (!ac) return; if (document.hidden) ac.suspend(); else if (on) ac.resume(); });

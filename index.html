@@ -2842,7 +2842,7 @@ async function start() {
     function build() {
       ac = new (window.AudioContext || window.webkitAudioContext)();
       NB = buf(2, false); BB = buf(4, true);
-      master = G(0); const comp = ac.createDynamicsCompressor(); comp.threshold.value = -18; comp.ratio.value = 4;
+      master = G(0); const comp = ac.createDynamicsCompressor(); comp.threshold.value = -26; comp.ratio.value = 6;
       master.connect(comp); comp.connect(ac.destination);
       bed('roomWind', NB, 'bandpass', 700, .6, 260, .45, .07);
       bed('town', BB, 'lowpass', 220, .7, 0, .2, .05);
@@ -2873,18 +2873,18 @@ async function start() {
       env(g, t, a, peak, dur); o.start(t); o.stop(t + dur + a + .05); return o;
     }
     const FX = {
-      crackle: (t, w) => burst(t, 1800 + Math.random() * 3500, 1.2, .5 * w * (.4 + Math.random()), .012 + Math.random() * .03),
+      crackle: (t, w) => burst(t, 1800 + Math.random() * 3500, 1.2, .32 * w * (.4 + Math.random()), .012 + Math.random() * .03),
       bird: (t, w) => { const n = 2 + (Math.random() * 3 | 0), f = 2800 + Math.random() * 1400; for (let i = 0; i < n; i++) tone(t + i * .11, 'sine', f, f * (1.15 + Math.random() * .2), .07, .03 * w, .006); },
       gull: (t, w) => { const f = 1300 + Math.random() * 300; for (let i = 0; i < 2 + (Math.random() * 2 | 0); i++) { const o = tone(t + i * .42, 'triangle', f * 1.12, f * .78, .32, .05 * w, .03, F('bandpass', 1500, 1.5)); const v = ac.createOscillator(), vg = G(30); v.frequency.value = 22; v.connect(vg); vg.connect(o.frequency); v.start(t + i * .42); v.stop(t + i * .42 + .4); } },
-      step: (t, w, acc) => { tone(t, 'sine', 95, 48, .16, (acc ? .32 : .22) * w, .004); burst(t, 520, .8, (acc ? .16 : .1) * w, .07, BB, 'lowpass'); },
+      step: (t, w, acc) => { tone(t, 'sine', 95, 48, .16, (acc ? .2 : .14) * w, .008); burst(t, 520, .8, (acc ? .1 : .06) * w, .07, BB, 'lowpass'); },
       bell: (t, w) => { const f = 620 + Math.random() * 380; [[1, .05], [2.76, .025], [5.4, .012], [8.93, .006]].forEach(([m, a]) => tone(t, 'sine', f * m, f * m * .998, 1.4 / Math.sqrt(m), a * w, .003)); },
       crow: (t, w) => { const n = 2 + (Math.random() * 2 | 0); for (let i = 0; i < n; i++) tone(t + i * .38, 'sawtooth', 520, 360, .2, .035 * w, .015, F('bandpass', 1100, 2.2)); },
       flag: (t, w) => { const fl = F('bandpass', 750, 1.4), g = G(0), am = G(.5), s = src(NB); chain(s, fl, am, g, master);
         const o = ac.createOscillator(), og = G(.5); o.frequency.value = 11 + Math.random() * 6; o.connect(og); og.connect(am.gain); o.start(t); o.stop(t + .8);
         env(g, t, .08, .09 * w, .6); s.start(t, Math.random()); s.stop(t + .8); },
-      boom: (t, w) => { burst(t, 140, .7, .5 * w, 2.4, BB, 'lowpass'); tone(t, 'sine', 52, 34, 1.8, .22 * w, .02); },
-      page: (t, w) => { const fl = burst(t, 1600, .9, .28 * w, .17); fl.frequency.exponentialRampToValueAtTime(4800, t + .14); burst(t + .12, 2800, 1.4, .1 * w, .05); },
-      cover: (t, w) => { burst(t, 900, .7, .3 * w, .35); tone(t + .3, 'sine', 120, 60, .18, .2 * w, .004); },
+      boom: (t, w) => { burst(t, 140, .7, .2 * w, 2.4, BB, 'lowpass'); tone(t, 'sine', 52, 34, 1.8, .09 * w, .06); },
+      page: (t, w) => { const fl = burst(t, 1600, .9, .12 * w, .17); fl.frequency.exponentialRampToValueAtTime(4800, t + .14); burst(t + .12, 2800, 1.4, .04 * w, .05); },
+      cover: (t, w) => { burst(t, 900, .7, .14 * w, .35); tone(t + .3, 'sine', 120, 60, .18, .09 * w, .01); },
     };
     // ---- where the story is: weights per scene ----
     const E = ['stone', 'alex', 'rome', 'silk', 'wall', 'war'];
@@ -2902,9 +2902,9 @@ async function start() {
       } else { const m = seg(Q, .885, .915); w.war = 1 - m; w.room = m * (1 - .5 * seg(Q, .93, .99)); tr = Math.sin(Math.PI * m); }
       return { w, tr, gust, p: -1 };
     }
-    const LV = { roomWind: ['room', .1], town: ['room', .1], snow: ['stone', .17], fire: ['stone', .2], surf: ['alex', .42], foam: ['alex', .07],
+    const LV = { roomWind: ['room', .1], town: ['room', .1], snow: ['stone', .17], fire: ['stone', .2], surf: ['alex', .3], foam: ['alex', .07],
       crowd: ['rome', .15], crowd2: ['rome', .06], desert: ['silk', .2], mount: ['wall', .2], ash: ['war', .13], drone: ['war', .05] };
-    const RATE = { bird: ['room', .45], crackle: ['stone', 11], gull: ['alex', .22], bell: ['silk', .55], crow: ['wall', .13], flag: ['wall', .3], boom: ['war', .16] };
+    const RATE = { bird: ['room', .45], crackle: ['stone', 11], gull: ['alex', .22], bell: ['silk', .55], crow: ['wall', .13], flag: ['wall', .3], boom: ['war', .1] };
     function tick() {
       if (!ac || !on) return;
       const now = performance.now(), dt = Math.min(.2, (now - lastT) / 1000 || .05); lastT = now;
@@ -2928,7 +2928,7 @@ async function start() {
     function start() {
       if (!ac) build();
       ac.resume(); on = true; armed = false; lastP = -1; cover = flips = -1; lastT = performance.now();
-      master.gain.setTargetAtTime(.9, ac.currentTime, .4);
+      master.gain.cancelScheduledValues(ac.currentTime); master.gain.setTargetAtTime(.36, ac.currentTime, 1.1);   // gentle ~3 s fade in, 40% of the old level
       if (!timer) timer = setInterval(tick, 50);
       ui();
     }

@@ -534,7 +534,7 @@ async function start() {
     { url: 'https://sheinorshin.github.io/kazakhstan-tarihy-5/', title: 'Қазақстан тарихы', sub: '5-сынып · ежелгі дәуір', bg: '#0F0D0A', ink: '#E2B246', alt: '#41C0B1', font: 'Alegreya', art: 'petro' },
     { url: 'https://sheinorshin.github.io/bokey-ordasy/', title: 'Бөкей Ордасы', sub: '1836–1838 · сабақ', bg: '#0f2a20', ink: '#c9a24a', alt: '#41a69a', font: 'Alegreya', art: 'map' },
     { url: 'https://sheinorshin.github.io/bilim-kokpary/', title: 'Білім көкпары', sub: 'тарихи интеллектуалды ойын', bg: '#04394e', ink: '#ffc83d', alt: '#3fcbee', font: 'Montserrat', art: 'quiz' },
-    { url: 'https://sheinorshin.github.io/tagdyr/', title: 'Тағдыр', sub: 'Қабдеш Жұмаділов · роман', bg: '#F4EEE3', ink: '#1E1A16', alt: '#A8322B', font: 'Alegreya', art: 'tagdyr' },
+    { url: 'https://sheinorshin.github.io/tagdyr/', title: 'Тағдыр', sub: 'Қабдеш Жұмаділов · роман', bg: '#16223a', ink: '#efe7d6', alt: '#c8463b', font: 'Alegreya', art: 'tagdyr' },
     { url: 'https://sheinorshin.github.io/olketanu-muzeyi/', title: 'Тарихи-өлкетану мұражайы', sub: 'Әбітхан Әбдіғаппар атындағы', bg: '#e4e8e3', ink: '#1f2524', alt: '#9a7434', font: 'Alegreya', art: 'museum' }
   ];
   const fitFont = (g, text, maxW, size, tpl) => { let s = size; do { g.font = tpl(s); s -= 2; } while (g.measureText(text).width > maxW && s > 10); };
@@ -612,17 +612,17 @@ async function start() {
         else if (i === 2) g.arc(cx, cy, 14, 0, 7); else g.rect(cx - 13, cy - 13, 26, 26);
         g.fill(); g.fillStyle = 'rgba(255,255,255,.55)'; g.fillRect(x + 62, cy - 4, tw - 86, 8);
       });
-    } else if (S.art === 'tagdyr') {                   // the novel's reading site: cream paper, dark ink, one red accent
+    } else if (S.art === 'tagdyr') {                   // the novel: deep night-blue cloth, cream letters, one red accent
       g.fillStyle = S.bg; g.fillRect(0, 0, w, h);
-      for (let i = 0; i < 1800; i++) { g.fillStyle = `rgba(120,96,60,${r() * .05})`; g.fillRect(r() * w, r() * h, 1 + r() * 2, 1 + r() * 2); }
-      g.strokeStyle = S.ink; g.lineWidth = 2; g.strokeRect(30, 30, w - 60, h - 60);
+      for (let i = 0; i < 1800; i++) { g.fillStyle = `rgba(225,215,195,${r() * .05})`; g.fillRect(r() * w, r() * h, 1 + r() * 2, 1 + r() * 2); }
+      g.strokeStyle = S.ink; g.globalAlpha = .7; g.lineWidth = 2; g.strokeRect(30, 30, w - 60, h - 60); g.globalAlpha = 1;
       const lx = 64, ly = 64, ls = 54; g.fillStyle = S.alt; g.fillRect(lx, ly, ls, ls);   // the site's red T mark
       g.fillStyle = S.bg; g.textAlign = 'center'; g.font = '700 40px Alegreya, "PT Serif", serif'; g.fillText('Т', lx + ls / 2, ly + ls * .74);
       g.fillStyle = S.alt; g.textAlign = 'left'; g.font = '600 21px Montserrat, Manrope, sans-serif'; spaced(g, 'ҚАБДЕШ ЖҰМАДІЛОВ', w / 2, h * .3, 4);
       g.fillStyle = S.ink; g.textAlign = 'center';
       fitFont(g, 'Тағдыр', w - 100, 150, s => `500 ${s}px Alegreya, "PT Serif", serif`); g.fillText('Тағдыр', w / 2, h * .47);
       // the Tarbagatai ridge, as the site draws it
-      for (const [k, a, yy] of [[0, .55, .6], [1, .3, .625]]) { g.strokeStyle = `rgba(160,140,110,${a})`; g.lineWidth = 2.5 - k; g.beginPath();
+      for (const [k, a, yy] of [[0, .55, .6], [1, .3, .625]]) { g.strokeStyle = `rgba(214,200,172,${a})`; g.lineWidth = 2.5 - k; g.beginPath();
         for (let i = 0; i <= 16; i++) { const x = 50 + i * (w - 100) / 16, y = h * yy - (i % 2 ? 14 : 2) * (1 + Math.sin(i * 1.7 + k) * .5) * (k ? .6 : 1); i ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke(); }
       g.fillStyle = S.ink; g.globalAlpha = .8; fitFont(g, 'тарихи роман', w - 120, 34, s => `italic ${s}px "PT Serif", serif`); g.fillText('тарихи роман', w / 2, h * .7); g.globalAlpha = 1;
       g.fillStyle = S.alt; g.font = '600 26px Montserrat, Manrope, sans-serif'; spaced(g, '1884–1908', w / 2, h * .77, 5);
@@ -663,7 +663,7 @@ async function start() {
     g.textAlign = 'center'; g.fillStyle = '#2a231b';
     fitFont(g, S.title, w - 110, 56, s => `700 ${s}px ${S.font === 'Montserrat' ? 'Montserrat, Manrope, sans-serif' : 'Alegreya, "PT Serif", serif'}`); g.fillText(S.title, w / 2, h * .38);
     g.globalAlpha = .7; fitFont(g, S.sub, w - 120, 26, s => `italic ${s}px "PT Serif", serif`); g.fillText(S.sub, w / 2, h * .45); g.globalAlpha = 1;
-    g.strokeStyle = S.ink; g.lineWidth = 2; g.beginPath(); g.moveTo(w * .4, h * .5); g.lineTo(w * .6, h * .5); g.stroke();
+    g.strokeStyle = S.art === 'tagdyr' ? S.alt : S.ink; g.lineWidth = 2; g.beginPath(); g.moveTo(w * .4, h * .5); g.lineTo(w * .6, h * .5); g.stroke();
     g.fillStyle = '#7a2e28'; g.font = '600 24px Montserrat, Manrope, sans-serif'; spaced(g, 'САЙТТЫ АШУ', w / 2, h * .6, 4);
   }
 
@@ -676,8 +676,9 @@ async function start() {
   });
 
   // the bookcase, front-left between the window and the board
-  const BC = { x0: -4.8, x1: -3.22, z0: -7.98, z1: -7.6, top: 2.15, boards: [.1, .58, 1.04, 1.68] };
+  const BC = { x0: -4.8, x1: -3.22, z0: -7.98, z1: -7.6, top: 2.15, boards: [.1, .5, 1.1, 1.72] };
   const SHX = (BC.x0 + BC.x1) / 2, SHZ = (BC.z0 + BC.z1) / 2;
+  const BKW = .38, BKH = BKW * 1.3, BKD = .06, books = [];   // her books: face out, two display shelves
   function mergeBoxes(items, mat) {
     const pos = [], nor = [], col = [], m = new T.Matrix4(), q = new T.Quaternion(), e = new T.Euler(), c = new T.Color(), one = V3(1, 1, 1);
     for (const it of items) {
@@ -696,26 +697,32 @@ async function start() {
     items.push([t, BC.top, D, BC.x0 + t / 2, BC.top / 2, SHZ, wood], [t, BC.top, D, BC.x1 - t / 2, BC.top / 2, SHZ, wood]);
     items.push([W, .02, D, SHX, BC.top - .01, SHZ, wood], [W, .1, .02, SHX, .05, BC.z1 - .01, wood], [W - .02, BC.top, .015, SHX, BC.top / 2, BC.z0 + .008, back]);
     for (const y of BC.boards) items.push([W - 2 * t, .025, D - .02, SHX, y + .0125, SHZ + .005, wood]);
-    items.push([W - 2 * t, .02, .015, SHX, BC.boards[2] + .045, BC.z1 - .012, wood]);   // a lip so the display books lean
+    for (const k of [1, 2]) items.push([W - 2 * t, .02, .015, SHX, BC.boards[k] + .045, BC.z1 - .012, wood]);   // lips so the display books lean
     // ink books on the other shelves
     const r = rng(1234), cols = ['#3b3f4a', '#5a4a3c', '#7a2e28', '#2f4b5c', '#6b6455', '#d8cdbb', '#40352c', '#8c7a5b', '#24262e'];
-    for (const [yb, yt] of [[BC.boards[0], BC.boards[1]], [BC.boards[1], BC.boards[2]], [BC.boards[3], BC.top]]) {
-      let x = BC.x0 + t + .02; const y0 = yb + .025, room = yt - y0 - .03;
-      while (x < BC.x1 - t - .06) {
+    const nLow = Math.max(0, SITES.length - 3), lowSpan = nLow ? nLow * BKW + (nLow - 1) * .13 : 0;
+    const rows = [[BC.boards[0], BC.boards[1], BC.x0 + t, BC.x1 - t], [BC.boards[3], BC.top, BC.x0 + t, BC.x1 - t]];
+    if (nLow) rows.push([BC.boards[1], BC.boards[2], BC.x0 + t, SHX - lowSpan / 2 - .07], [BC.boards[1], BC.boards[2], SHX + lowSpan / 2 + .07, BC.x1 - t]);
+    else rows.push([BC.boards[1], BC.boards[2], BC.x0 + t, BC.x1 - t]);
+    for (const [yb, yt, xa, xb] of rows) {
+      let x = xa + .02; const y0 = yb + .025, room = yt - y0 - .03;
+      while (x < xb - .06) {
         if (r() < .08) { x += .05 + r() * .08; continue; }
-        if (r() < .07) { let yy = y0; for (let k = 0; k < 3; k++) { const bh = .03 + r() * .02, bw = .2 + r() * .06; items.push([bw, bh, .2 + r() * .05, x + bw / 2, yy + bh / 2, SHZ + .02, cols[(r() * cols.length) | 0], (r() - .5) * .2]); yy += bh; } x += .3; continue; }
+        if (r() < .07 && xb - x > .4) { let yy = y0; for (let k = 0; k < 3; k++) { const bh = .03 + r() * .02, bw = .2 + r() * .06; items.push([bw, bh, .2 + r() * .05, x + bw / 2, yy + bh / 2, SHZ + .02, cols[(r() * cols.length) | 0], (r() - .5) * .2]); yy += bh; } x += .3; continue; }
         const bw = .035 + r() * .04, bh = room * (.62 + r() * .33), bd = .2 + r() * .08;
-        if (x + bw > BC.x1 - t - .01) break;
+        if (x + bw > xb - .01) break;
         items.push([bw, bh, bd, x + bw / 2, y0 + bh / 2, BC.z1 - .02 - bd / 2, cols[(r() * cols.length) | 0]]); x += bw + .003;
       }
     }
     scene.add(mergeBoxes(items, toonD({ vertexColors: true }, "wood", 1.4, .22)));
   }
   // her books, face out on the middle shelf
-  const BKW = SITES.length > 4 ? .275 : SITES.length > 3 ? .335 : .4, BKH = BKW * 1.3, BKD = .06, books = [];
+  // up to three on the upper display shelf, the rest centred on the one below, ink spines either side
   SITES.forEach((S, i) => {
-    const grp = new T.Group(), n = SITES.length, gap = (BC.x1 - BC.x0 - .06 - n * BKW) / (n + 1);
-    grp.position.set(BC.x0 + .03 + gap + BKW / 2 + i * (BKW + gap), BC.boards[2] + .025, BC.z1 - .09);
+    const up = i < 3, n = up ? Math.min(3, SITES.length) : SITES.length - 3, j = up ? i : i - 3;
+    const gap = up ? (BC.x1 - BC.x0 - .06 - n * BKW) / (n + 1) : .13, x0 = up ? BC.x0 + .03 + gap : SHX - (n * BKW + (n - 1) * gap) / 2;
+    const grp = new T.Group();
+    grp.position.set(x0 + BKW / 2 + j * (BKW + gap), BC.boards[up ? 2 : 1] + .025, BC.z1 - .09);
     grp.rotation.x = -.1;
     const coverT = tex(600, 780, (g, w, h) => coverArt(S, g, w, h), true, TXK), pageT = tex(600, 780, (g, w, h) => innerPage(S, g, w, h), true, TXK);
     const spineM = keepMat(null, S.bg), pagesM = keepMat(null, '#efe6d2');
@@ -3293,7 +3300,7 @@ async function start() {
       const half = 4.05, cx = -1.38, tH = Math.min(Math.tan(43 * deg) * asp, Math.tan(37 * deg)), d = Math.max(6.2, half / tH);
       ovFov = 2 * Math.atan(Math.tan(Math.atan(half / d)) / asp) / deg;
       SHELF_P.set(cx, 2.45, -7.98 + d); SHELF_L.set(cx, .98, -7.98);
-      frameOn(-4.9, -3.12, 1.36, SHC_P, SHC_L);
+      frameOn(-4.9, -3.12, 1.13, SHC_P, SHC_L);
     }
     rPos.points[2].copy(CARD_P); rLook.points[2].copy(CARD_L);
   }

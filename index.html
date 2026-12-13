@@ -533,7 +533,9 @@ async function start() {
   const SITES = [
     { url: 'https://sheinorshin.github.io/kazakhstan-tarihy-5/', title: 'Қазақстан тарихы', sub: '5-сынып · ежелгі дәуір', bg: '#0F0D0A', ink: '#E2B246', alt: '#41C0B1', font: 'Alegreya', art: 'petro' },
     { url: 'https://sheinorshin.github.io/bokey-ordasy/', title: 'Бөкей Ордасы', sub: '1836–1838 · сабақ', bg: '#0f2a20', ink: '#c9a24a', alt: '#41a69a', font: 'Alegreya', art: 'map' },
-    { url: 'https://sheinorshin.github.io/bilim-kokpary/', title: 'Білім көкпары', sub: 'тарихи интеллектуалды ойын', bg: '#04394e', ink: '#ffc83d', alt: '#3fcbee', font: 'Montserrat', art: 'quiz' }
+    { url: 'https://sheinorshin.github.io/bilim-kokpary/', title: 'Білім көкпары', sub: 'тарихи интеллектуалды ойын', bg: '#04394e', ink: '#ffc83d', alt: '#3fcbee', font: 'Montserrat', art: 'quiz' },
+    { url: 'https://sheinorshin.github.io/tagdyr/', title: 'Тағдыр', sub: 'Қабдеш Жұмаділов · роман', bg: '#F4EEE3', ink: '#1E1A16', alt: '#A8322B', font: 'Alegreya', art: 'tagdyr' },
+    { url: 'https://sheinorshin.github.io/olketanu-muzeyi/', title: 'Тарихи-өлкетану мұражайы', sub: 'Әбітхан Әбдіғаппар атындағы', bg: '#e4e8e3', ink: '#1f2524', alt: '#9a7434', font: 'Alegreya', art: 'museum' }
   ];
   const fitFont = (g, text, maxW, size, tpl) => { let s = size; do { g.font = tpl(s); s -= 2; } while (g.measureText(text).width > maxW && s > 10); };
   const spaced = (g, text, x, y, sp) => { // letter-spaced line, centred on x
@@ -610,6 +612,45 @@ async function start() {
         else if (i === 2) g.arc(cx, cy, 14, 0, 7); else g.rect(cx - 13, cy - 13, 26, 26);
         g.fill(); g.fillStyle = 'rgba(255,255,255,.55)'; g.fillRect(x + 62, cy - 4, tw - 86, 8);
       });
+    } else if (S.art === 'tagdyr') {                   // the novel's reading site: cream paper, dark ink, one red accent
+      g.fillStyle = S.bg; g.fillRect(0, 0, w, h);
+      for (let i = 0; i < 1800; i++) { g.fillStyle = `rgba(120,96,60,${r() * .05})`; g.fillRect(r() * w, r() * h, 1 + r() * 2, 1 + r() * 2); }
+      g.strokeStyle = S.ink; g.lineWidth = 2; g.strokeRect(30, 30, w - 60, h - 60);
+      const lx = 64, ly = 64, ls = 54; g.fillStyle = S.alt; g.fillRect(lx, ly, ls, ls);   // the site's red T mark
+      g.fillStyle = S.bg; g.textAlign = 'center'; g.font = '700 40px Alegreya, "PT Serif", serif'; g.fillText('Т', lx + ls / 2, ly + ls * .74);
+      g.fillStyle = S.alt; g.textAlign = 'left'; g.font = '600 21px Montserrat, Manrope, sans-serif'; spaced(g, 'ҚАБДЕШ ЖҰМАДІЛОВ', w / 2, h * .3, 4);
+      g.fillStyle = S.ink; g.textAlign = 'center';
+      fitFont(g, 'Тағдыр', w - 100, 150, s => `500 ${s}px Alegreya, "PT Serif", serif`); g.fillText('Тағдыр', w / 2, h * .47);
+      // the Tarbagatai ridge, as the site draws it
+      for (const [k, a, yy] of [[0, .55, .6], [1, .3, .625]]) { g.strokeStyle = `rgba(160,140,110,${a})`; g.lineWidth = 2.5 - k; g.beginPath();
+        for (let i = 0; i <= 16; i++) { const x = 50 + i * (w - 100) / 16, y = h * yy - (i % 2 ? 14 : 2) * (1 + Math.sin(i * 1.7 + k) * .5) * (k ? .6 : 1); i ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke(); }
+      g.fillStyle = S.ink; g.globalAlpha = .8; fitFont(g, 'тарихи роман', w - 120, 34, s => `italic ${s}px "PT Serif", serif`); g.fillText('тарихи роман', w / 2, h * .7); g.globalAlpha = 1;
+      g.fillStyle = S.alt; g.font = '600 26px Montserrat, Manrope, sans-serif'; spaced(g, '1884–1908', w / 2, h * .77, 5);
+      g.strokeStyle = S.ink; g.lineWidth = 2; g.beginPath(); g.moveTo(w * .3, h * .84); g.lineTo(w * .7, h * .84); g.stroke();
+      g.fillStyle = S.ink; g.globalAlpha = .65; g.font = '500 22px Manrope, Montserrat, sans-serif'; g.fillText('Тарбағатай · Шәуешек', w / 2, h * .89); g.globalAlpha = 1;
+    } else if (S.art === 'museum') {                   // the school museum: pale stone wall, a carved wooden door, bronze letters
+      const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#eef0ec'); gr.addColorStop(1, '#d3d9d3'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+      g.strokeStyle = S.alt; g.lineWidth = 2; g.strokeRect(28, 28, w - 56, h - 56);
+      g.textAlign = 'center'; g.fillStyle = S.alt; g.font = '600 20px Montserrat, Manrope, sans-serif'; spaced(g, 'ВИРТУАЛДЫ МУЗЕЙ', w / 2, h * .085, 5);
+      g.fillStyle = S.ink;
+      fitFont(g, 'өлкетану', w - 110, 78, s => `500 ${s}px Alegreya, "PT Serif", serif`);
+      g.fillText('Тарихи-', w / 2, h * .17); g.fillText('өлкетану', w / 2, h * .255); g.fillText('мұражайы', w / 2, h * .34);
+      g.fillStyle = S.alt; fitFont(g, S.sub, w - 120, 28, s => `700 ${s}px Montserrat, Manrope, sans-serif`); g.fillText(S.sub, w / 2, h * .4);
+      // the door
+      const dw = 230, dh = h * .4, dx = (w - dw) / 2, dy = h * .45;
+      g.fillStyle = '#c9a25a'; g.fillRect(dx - 14, dy - 16, dw + 28, 16);
+      for (let i = 0; i < 6; i++) { g.strokeStyle = '#6e4f22'; g.lineWidth = 2; g.beginPath(); g.arc(dx + 8 + i * (dw + 12) / 6, dy - 8, 4, Math.PI, 0); g.stroke(); }
+      const dg = g.createLinearGradient(dx, 0, dx + dw, 0); dg.addColorStop(0, '#3a2214'); dg.addColorStop(.5, '#5b3620'); dg.addColorStop(1, '#3a2214');
+      g.fillStyle = dg; g.fillRect(dx, dy, dw, dh); g.strokeStyle = '#24140b'; g.lineWidth = 3; g.strokeRect(dx, dy, dw, dh);
+      g.strokeStyle = '#c9a25a'; g.lineWidth = 2; g.beginPath(); g.moveTo(w / 2, dy); g.lineTo(w / 2, dy + dh); g.stroke();
+      for (const sx of [0, 1]) { const px = dx + 16 + sx * (dw / 2), pw = dw / 2 - 32, py = dy + 20, ph = dh * .42;
+        g.fillStyle = '#2a170c'; g.fillRect(px, py, pw, ph); g.save(); g.beginPath(); g.rect(px, py, pw, ph); g.clip();
+        g.strokeStyle = '#c9a25a'; g.lineWidth = 2; for (let k = -6; k < 10; k++) { g.beginPath(); g.moveTo(px + k * 18, py); g.lineTo(px + k * 18 + ph, py + ph); g.stroke(); g.beginPath(); g.moveTo(px + k * 18, py + ph); g.lineTo(px + k * 18 + ph, py); g.stroke(); }
+        g.restore(); g.strokeStyle = '#24140b'; g.strokeRect(px, py, pw, ph);
+        g.strokeStyle = 'rgba(0,0,0,.45)'; g.strokeRect(px, py + ph + 18, pw, dh - ph - 52); }
+      g.fillStyle = '#d9b36a'; for (const sx of [-1, 1]) { g.beginPath(); g.arc(w / 2 + sx * 11, dy + dh * .52, 6, 0, 7); g.fill(); }
+      g.fillStyle = '#bfc3bc'; g.fillRect(dx - 20, dy + dh, dw + 40, 8); g.fillRect(dx - 32, dy + dh + 8, dw + 64, 7);
+      g.fillStyle = S.ink; g.globalAlpha = .7; g.font = '500 23px Manrope, Montserrat, sans-serif'; g.fillText('7 зал · 28 жәдігер', w / 2, h * .935); g.globalAlpha = 1;
     } else {                                           // any new site: its colours and its title
       g.fillStyle = S.bg; g.fillRect(0, 0, w, h); g.strokeStyle = S.ink; g.lineWidth = 3; g.strokeRect(28, 28, w - 56, h - 56);
       g.fillStyle = S.ink; g.textAlign = 'center'; fitFont(g, S.title, w - 100, 70, s => `700 ${s}px ${S.font || 'Alegreya'}, "PT Serif", serif`); g.fillText(S.title, w / 2, h * .5);
@@ -671,7 +712,7 @@ async function start() {
     scene.add(mergeBoxes(items, toonD({ vertexColors: true }, "wood", 1.4, .22)));
   }
   // her books, face out on the middle shelf
-  const BKW = .4, BKH = .52, BKD = .06, books = [];
+  const BKW = SITES.length > 4 ? .275 : SITES.length > 3 ? .335 : .4, BKH = BKW * 1.3, BKD = .06, books = [];
   SITES.forEach((S, i) => {
     const grp = new T.Group(), n = SITES.length, gap = (BC.x1 - BC.x0 - .06 - n * BKW) / (n + 1);
     grp.position.set(BC.x0 + .03 + gap + BKW / 2 + i * (BKW + gap), BC.boards[2] + .025, BC.z1 - .09);

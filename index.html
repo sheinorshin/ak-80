@@ -792,7 +792,7 @@ async function start() {
     pP(root, pBall(1, 16, 10), bot, 0, 0, 0, Z3, [.15, .1, .105]);
     const spine = J.spine = pJ(root, 0, .03, 0, o.spine || Z3);
     pP(spine, pLathe(o.torso || [[.125, -.07], [.135, .04], [.112, .16], [.148, .29], [.158, .37], [.12, .43], [.05, .465]], 22), top, 0, 0, 0, Z3, [1, 1, .66]);
-    if (o.peplum) pP(spine, pLathe([[.114, .2], [.118, .16], [.15, .08], [.19, -.02], [.195, -.04]], 22), top, 0, 0, 0, Z3, [1, 1, .72]);
+    if (o.peplum) pP(spine, pLathe([[.114, .2], [.118, .16], [.15, .08], [.19, -.03], [.2, -.09], [.196, -.11]], 22), top, 0, 0, 0, Z3, [1, 1, .72]);
     if (o.collar) pP(spine, pLathe([[.075, .47], [.09, .44], [.11, .41]], 16), o.collar, 0, 0, .004, Z3, [1, 1, .8]);
     const neck = J.neck = pJ(spine, 0, .44, 0, o.neck || Z3);
     pP(neck, pLimb(.043, .047, .09), SKIN, 0, .085, 0);
@@ -991,7 +991,7 @@ async function start() {
       const st = new T.Mesh(new T.BoxGeometry(.012, .12, .012), standM); st.position.set(0, .055, -.055); st.rotation.x = .5; grp.add(st);
       Object.assign(I, { grp, pic, a: 0, box: [0, 0, 0, 0], y0: .806 });
     }); }
-  const mom = person({ face: { lash: 1, lip: '#a9574e', mouth: 'smile', blush: 1, brow: -.2, ew: .105, eh: .042, bw: .03, look: [.5, .4] }, h: 1.62, top: '#26262c', bottom: '#d8cdbb', legs: '#d8cdbb', shoe: '#2c2b2e', hair: 'bob', short: true, peplum: true, earrings: true,
+  const mom = person({ face: { lash: 1, lip: '#a9574e', mouth: 'smile', blush: 1, brow: -.2, ew: .105, eh: .042, bw: .03, look: [.5, .4] }, h: 1.62, top: '#26262c', bottom: '#565b67', legs: '#565b67', shoe: '#2c2b2e', hair: 'bob', short: true, peplum: true, earrings: true,
     torso: [[.125, -.07], [.13, .04], [.098, .15], [.138, .28], [.15, .36], [.118, .43], [.05, .465]],
     spine: [.12, -.1, 0], neck: [.02, -.2, 0], head: [.1, -.25, .05],
     arm: [[-1.25, .1, -.12], [-1.25, -.1, .12]], elbow: [[-.42, -.55, 0], [-.42, .55, 0]],
@@ -1052,7 +1052,7 @@ async function start() {
   sitAt(seated({ h: 1.58, top: NAVY, collar: WHITE, bottom: NAVY, legs: '#33353f', hair: 'long', head: [-.15, .1, .04] }), 1.1, -2.9);
   sitAt(seated({ h: 1.6, top: WHITE, collar: WHITE, bottom: NAVY, legs: '#3a3c46', hair: 'pony', skirt: true }), -2.3, -1.2);
   sitAt(seated({ h: 1.74, top: WHITE, collar: WHITE, bottom: '#24262e', legs: '#24262e', hair: 'short', spine: [.2, 0, 0], head: [.15, 0, 0] }), 2.8, -1.2);
-  const momUp = person({ face: { lash: 1, lip: '#a9574e', mouth: 'grin', blush: 1, brow: -.2, ew: .105, eh: .042, bw: .03, look: [0, 0] }, h: 1.62, top: '#26262c', bottom: '#d8cdbb', legs: '#d8cdbb', shoe: '#2c2b2e', hair: 'bob', short: true, peplum: true, earrings: true,
+  const momUp = person({ face: { lash: 1, lip: '#a9574e', mouth: 'grin', blush: 1, brow: -.2, ew: .105, eh: .042, bw: .03, look: [0, 0] }, h: 1.62, top: '#26262c', bottom: '#565b67', legs: '#565b67', shoe: '#2c2b2e', hair: 'bob', short: true, peplum: true, earrings: true,
     torso: [[.125, -.07], [.13, .04], [.098, .15], [.138, .28], [.15, .36], [.118, .43], [.05, .465]],
     spine: [-.02, -.25, .02], neck: [0, -.2, 0], head: [-.05, -.25, .04],
     arm: [[-.09, .23, -.09], [-.41, .71, 1.08]], elbow: [[-.11, .26, 0], [-1.64, .34, 0]],
@@ -3423,7 +3423,8 @@ async function start() {
     layoutScroll();
   }
   resize();
-  addEventListener('resize', () => { resize(); dirty = true; });
+  let needResize = false, rzT = 0;
+  addEventListener('resize', () => { clearTimeout(rzT); rzT = setTimeout(() => { needResize = true; }, 120); });
 
   function render(p) {
     const showRoom = p < .67, showInk = p > .615, mix = seg(p, .62, .668);
@@ -3467,6 +3468,8 @@ async function start() {
 
   renderer.shadowMap.needsUpdate = true;
   try { for (const w of worlds) renderer.compile(w.scn, w.cam); renderer.compile(vs, vcam); } catch (e) {}
+  // draw the whole film once behind the loader, so every shader, texture and render target is ready before the first scroll
+  const warmQ = []; for (let i = 0; i <= 60; i++) warmQ.push(i / 60);
 
   // hold to play: a finger on phones, the left mouse button or Space on a computer; let go to stop
   const PACE = 30;                                   // screen heights per 100 s
@@ -3518,7 +3521,7 @@ async function start() {
       requestAnimationFrame(() => requestAnimationFrame(() => { veil.classList.remove('on'); }));
     }, 360);
   });
-  let last = performance.now(), t = 0, frames = 0, slow = 0, fast = 0, ft = 1 / 60, idle = 0;
+  let last = performance.now(), t = 0, frames = 0, slow = 0, fast = 0, ft = 1 / 60, idle = 0, lastDrop = -1e9, climbs = 0;
   // ============================================================
   //  SOUND: ambient layers drawn by the same scroll position as the picture, all synthesized (no files to load).
   //  Starts muted; one tap on the speaker turns it on, and the choice is remembered. Scrolling back plays it backwards.
@@ -3772,6 +3775,8 @@ async function start() {
     }
     const k = reduce ? 1 : 1 - Math.exp(-dt * 3.6);
     pd += (target - pd) * k; if (Math.abs(target - pd) < 1e-5) pd = target;
+    if (warmQ.length) { const a = performance.now(); while (warmQ.length && performance.now() - a < 40) { const q = warmQ.shift(); applyAll(q, t); renderAll(q); } if (warmQ.length) return; dirty = true; }
+    if (needResize) { needResize = false; resize(); dirty = true; }
     SND.at(warp(pd));
     if (shelfTick(dt)) dirty = true;
     const moving = pd !== target || dirty;
@@ -3782,9 +3787,9 @@ async function start() {
     if (frames === 2) $('#load').classList.add('gone');
     // adaptive resolution while the camera moves
     if (moving && frames > 30 && dt > 0) {
-      ft += (dt - ft) * .08;
-      if (ft > 1 / 42 && dpr > dprMin + .01) { if (++slow > 24) { dpr = Math.max(dprMin, dpr - .25); slow = fast = 0; ft = 1 / 50; resize(); } } else slow = Math.max(0, slow - 1);
-      if (ft < 1 / 57 && dpr < dprDev - .01) { if (++fast > 180) { dpr = Math.min(dprDev, dpr + .25); fast = 0; resize(); } } else fast = 0;
+      ft += (Math.min(dt, 1 / 20) - ft) * .08;
+      if (ft > 1 / 42 && dpr > dprMin + .01) { if (++slow > 40) { dpr = Math.max(dprMin, dpr - .25); slow = fast = 0; ft = 1 / 50; lastDrop = now; needResize = true; } } else slow = Math.max(0, slow - 1);
+      if (ft < 1 / 57 && dpr < dprDev - .01 && climbs < 2 && now - lastDrop > 20000) { if (++fast > 300) { dpr = Math.min(dprDev, dpr + .25); fast = 0; climbs++; needResize = true; } } else fast = 0;
     }
   }
   requestAnimationFrame(frame);

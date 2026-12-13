@@ -824,6 +824,13 @@ async function start() {
       pP(an, shoeGeo, shoe, 0, -.002, 0);
       pP(an, new T.BoxGeometry(.08, .014, .21), '#1a1a1e', 0, -.032, .05);
     }
+    if (o.maxi) {                                    // a long black A-line skirt to the ankles, high at the waist, the blouse tucked in
+      if (o.hip && Math.abs(o.hip[0][0]) > 1) {     // seated: the skirt over the lap and falling from the knees
+        for (const sd of [-1, 1]) { pP(J['hp' + sd], pLimbS(.088, .082, .42, .06), bot); pP(J['kn' + sd], pLimb(.09, .135, .37, 14), bot, 0, .01, 0); }
+        pP(root, pLathe([[.134, .11], [.15, .03], [.175, -.05], [.17, -.09]], 24), bot, 0, 0, 0, Z3, [1, 1, .85]);
+      } else pP(root, pLathe([[.133, .11], [.14, .05], [.168, -.1], [.215, -.36], [.262, -.6], [.292, -.775], [.286, -.79]], 30), bot, 0, 0, 0, Z3, [1, 1, .84]);
+      pP(root, pLathe([[.137, .125], [.139, .095]], 24), '#111114', 0, 0, 0, Z3, [1, 1, .84]);   // the waistband
+    }
     if (o.skirt) pP(root, pLathe([[.15, .03], [.175, -.1], [.215, -.3], [.205, -.32]], 22), bot, 0, 0, 0, Z3, [1, 1, .8]);
     root.scale.setScalar(o.h / 1.62);
     return root;
@@ -991,7 +998,7 @@ async function start() {
       const st = new T.Mesh(new T.BoxGeometry(.012, .12, .012), standM); st.position.set(0, .055, -.055); st.rotation.x = .5; grp.add(st);
       Object.assign(I, { grp, pic, a: 0, box: [0, 0, 0, 0], y0: .806 });
     }); }
-  const mom = person({ face: { lash: 1, lip: '#a9574e', mouth: 'smile', blush: 1, brow: -.2, ew: .105, eh: .042, bw: .03, look: [.5, .4] }, h: 1.62, top: '#26262c', bottom: '#565b67', legs: '#565b67', shoe: '#2c2b2e', hair: 'bob', short: true, peplum: true, earrings: true,
+  const mom = person({ face: { lash: 1, lip: '#a9574e', mouth: 'smile', blush: 1, brow: -.2, ew: .105, eh: .042, bw: .03, look: [.5, .4] }, h: 1.62, top: '#ece4d4', collar: '#f4efe4', bottom: '#1d1d22', legs: '#2a2a30', shoe: '#2c2b2e', hair: 'bob', maxi: true, earrings: true,
     torso: [[.125, -.07], [.13, .04], [.098, .15], [.138, .28], [.15, .36], [.118, .43], [.05, .465]],
     spine: [.12, -.1, 0], neck: [.02, -.2, 0], head: [.1, -.25, .05],
     arm: [[-1.25, .1, -.12], [-1.25, -.1, .12]], elbow: [[-.42, -.55, 0], [-.42, .55, 0]],
@@ -1052,7 +1059,7 @@ async function start() {
   sitAt(seated({ h: 1.58, top: NAVY, collar: WHITE, bottom: NAVY, legs: '#33353f', hair: 'long', head: [-.15, .1, .04] }), 1.1, -2.9);
   sitAt(seated({ h: 1.6, top: WHITE, collar: WHITE, bottom: NAVY, legs: '#3a3c46', hair: 'pony', skirt: true }), -2.3, -1.2);
   sitAt(seated({ h: 1.74, top: WHITE, collar: WHITE, bottom: '#24262e', legs: '#24262e', hair: 'short', spine: [.2, 0, 0], head: [.15, 0, 0] }), 2.8, -1.2);
-  const momUp = person({ face: { lash: 1, lip: '#a9574e', mouth: 'grin', blush: 1, brow: -.2, ew: .105, eh: .042, bw: .03, look: [0, 0] }, h: 1.62, top: '#26262c', bottom: '#565b67', legs: '#565b67', shoe: '#2c2b2e', hair: 'bob', short: true, peplum: true, earrings: true,
+  const momUp = person({ face: { lash: 1, lip: '#a9574e', mouth: 'grin', blush: 1, brow: -.2, ew: .105, eh: .042, bw: .03, look: [0, 0] }, h: 1.62, top: '#ece4d4', collar: '#f4efe4', bottom: '#1d1d22', legs: '#2a2a30', shoe: '#2c2b2e', hair: 'bob', maxi: true, earrings: true,
     torso: [[.125, -.07], [.13, .04], [.098, .15], [.138, .28], [.15, .36], [.118, .43], [.05, .465]],
     spine: [-.02, -.25, .02], neck: [0, -.2, 0], head: [-.05, -.25, .04],
     arm: [[-.09, .23, -.09], [-.41, .71, 1.08]], elbow: [[-.11, .26, 0], [-1.64, .34, 0]],

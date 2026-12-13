@@ -7,7 +7,7 @@
 <meta name="claude:search" content="A cinematic scroll-driven shot drawn in black sumi-e ink, in Kazakh: a classroom where wind blows a red history book open, a dive into the Stone Age with mammoths and the first fire, a paper handscroll through Alexandria, ancient Rome, the Silk Road, the Great Wall and a ruined city of the Second World War ending on a poppy, then back out to a history teacher's card on the classroom board and a bookshelf of her lesson sites, each book with its own cover. Scroll, or hold the screen, mouse or Space to play.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,500;0,700;1,500&family=Caveat:wght@500&family=Manrope:wght@400;600&family=Montserrat:wght@600;800&family=PT+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,500;0,700;1,500&family=Caveat:wght@500;700&family=Manrope:wght@400;600&family=Montserrat:wght@600;800&family=PT+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Yuji+Syuku&text=%E5%8F%B2&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--paper:#ece6d8;--ink:#1c1e23;--red:#c8372d}
@@ -94,7 +94,7 @@ footer a:focus-visible{outline:2px solid var(--red);outline-offset:4px}
 <main id="track"></main>
 <footer>
 <p>Contact for permission to use, copyright, or any communication purposes</p>
-<div class="mails"><a href="mailto:sheinorshin@gmail.com">sheinorshin@gmail.com</a><span>·</span><a href="mailto:givencursemail@gmail.com">givencursemail@gmail.com</a><span>·</span><a href="mailto:mailfortrashcontent@gmail.com">mailfortrashcontent@gmail.com</a></div>
+<div class="mails"><a href="mailto:sheinorshin@gmail.com">sheinorshin@gmail.com</a><span>·</span><a href="mailto:givencursemail@gmail.com">@givencursemail</a><span>·</span><a href="mailto:mailfortrashcontent@gmail.com">@mailfortrashcontent</a></div>
 </footer>
 <script src="three.min.js"></script>
 <script>
@@ -133,7 +133,7 @@ async function start() {
   // Fonts are drawn into textures, so wait for them (briefly).
   try {
     await Promise.race([
-      Promise.all(['500 48px Caveat', '48px "PT Serif"', 'italic 48px "PT Serif"', '600 28px Manrope', '500 48px Alegreya', '700 48px Alegreya', 'italic 500 48px Alegreya', '600 28px Montserrat', '800 48px Montserrat'].map(f => document.fonts.load(f, 'ӘәҒғҚқҢңӨөҰұҮүҺһІі Тарих 1836'))),
+      Promise.all(['500 48px Caveat', '700 48px Caveat', '48px "PT Serif"', 'italic 48px "PT Serif"', '600 28px Manrope', '500 48px Alegreya', '700 48px Alegreya', 'italic 500 48px Alegreya', '600 28px Montserrat', '800 48px Montserrat'].map(f => document.fonts.load(f, 'ӘәҒғҚқҢңӨөҰұҮүҺһІі Тарих 1836'))),
       new Promise(r => setTimeout(r, 2500))
     ]);
   } catch (e) {}
@@ -150,12 +150,14 @@ async function start() {
 
   // ---------- canvas texture helper ----------
   const maxAniso = renderer.capabilities.getMaxAnisotropy();
-  function tex(w, h, draw, srgb = true) {
-    const c = document.createElement('canvas'); c.width = w; c.height = h;
-    const g = c.getContext('2d'); draw(g, w, h);
+  // k: extra pixels for textures that carry words, so letters stay sharp up close (drawn in the same units, just denser)
+  const TXK = tier ? 2 : 1.5;
+  function tex(w, h, draw, srgb = true, k = 1) {
+    const c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(h * k);
+    const g = c.getContext('2d'); if (k !== 1) g.scale(c.width / w, c.height / h); draw(g, w, h);
     const t = new T.CanvasTexture(c);
     if (srgb) t.colorSpace = T.SRGBColorSpace;
-    t.anisotropy = Math.min(8, maxAniso);
+    t.anisotropy = Math.min(k > 1 ? 16 : 8, maxAniso);
     return t;
   }
   const MSAA = renderer.capabilities.isWebGL2 ? 4 : 0;     // multisampled offscreen passes, so edges stay clean
@@ -364,7 +366,7 @@ async function start() {
     g.lineWidth = 2.5; g.beginPath(); g.moveTo(100, y - 30); g.lineTo(150, y - 110); g.lineTo(200, y - 30); g.moveTo(150, y - 110); g.lineTo(170, y - 30); g.stroke();
     const sx = 60 + .6 * (w - 120); g.beginPath(); g.moveTo(sx - 40, y - 40); g.quadraticCurveTo(sx, y - 22, sx + 40, y - 40); g.moveTo(sx, y - 36); g.lineTo(sx, y - 110); g.moveTo(sx, y - 104); g.quadraticCurveTo(sx + 34, y - 80, sx, y - 50); g.stroke();
     const gx = w - 130, gy = 92; g.beginPath(); g.arc(gx, gy, 52, 0, 7); g.ellipse(gx, gy, 22, 52, 0, 0, 7); g.moveTo(gx - 52, gy); g.lineTo(gx + 52, gy); g.ellipse(gx, gy - 24, 46, 8, 0, 0, 7); g.stroke();
-  });
+  }, true, TXK);
 
   const clockT = tex(256, 256, (g, w) => {
     g.fillStyle = '#fbf8f0'; g.beginPath(); g.arc(128, 128, 124, 0, 7); g.fill();
@@ -416,7 +418,7 @@ async function start() {
     g.font = `${h * .034}px "PT Serif", Georgia, serif`; g.fillText('Алғашқы от', w / 2, h * .26);
     g.strokeStyle = 'rgba(59,42,29,.6)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(w * .42, h * .295); g.lineTo(w * .58, h * .295); g.stroke();
     g.textAlign = 'left'; lines(g, w, h, h * .36, h * .9, 77, true); pageNo(g, w, h, 54);
-  });
+  }, true, 1.5);
   const ILL = [0.1, 0.43, 0.9, 0.885]; // u0, v0, u1, v1 of the illustration on the right page
   const rightT = tex(PW, PH, (g, w, h) => {
     paper(g, w, h, 1200);
@@ -425,7 +427,7 @@ async function start() {
     g.fillStyle = 'rgba(60,45,30,.8)'; g.textAlign = 'center'; g.font = `italic ${h * .03}px "PT Serif", Georgia, serif`;
     g.fillText('Тас ғасыры, б.з.д. 30 000 ж. шамасы', w / 2, y1 + h * .05);
     g.textAlign = 'left'; lines(g, w, h, y1 + h * .085, h * .9, 1300, false); pageNo(g, w, h, 55);
-  });
+  }, true, 1.5);
   const coverT = tex(PW, PH, (g, w, h) => {
     const r = rng(77); g.fillStyle = '#5e211c'; g.fillRect(0, 0, w, h);
     for (let i = 0; i < 5000; i++) { g.fillStyle = `rgba(${r() > .5 ? '0,0,0' : '255,200,160'},${r() * .06})`; g.fillRect(r() * w, r() * h, 2, 2); }
@@ -433,7 +435,7 @@ async function start() {
     const cx = w / 2, cy = h * .45, R = w * .17; g.lineWidth = w * .004;
     g.beginPath(); g.arc(cx, cy, R, 0, 7); g.ellipse(cx, cy, R * .45, R, 0, 0, 7); g.moveTo(cx - R, cy); g.lineTo(cx + R, cy); g.ellipse(cx, cy - R * .5, R * .86, R * .14, 0, 0, 7); g.ellipse(cx, cy + R * .5, R * .86, R * .14, 0, 0, 7); g.stroke();
     g.fillStyle = '#d6b066'; g.textAlign = 'center'; g.font = `italic ${h * .085}px "PT Serif", Georgia, serif`; g.fillText('Тарих', cx, h * .76);
-  });
+  }, true, 1.5);
   const endT = tex(PW, PH, (g, w, h) => {
     const r = rng(8); g.fillStyle = '#e6dcc4'; g.fillRect(0, 0, w, h);
     const cols = ['rgba(60,80,120,.35)', 'rgba(150,60,50,.3)', 'rgba(70,100,90,.3)'];
@@ -674,7 +676,7 @@ async function start() {
     const grp = new T.Group(), n = SITES.length, gap = (BC.x1 - BC.x0 - .06 - n * BKW) / (n + 1);
     grp.position.set(BC.x0 + .03 + gap + BKW / 2 + i * (BKW + gap), BC.boards[2] + .025, BC.z1 - .09);
     grp.rotation.x = -.1;
-    const coverT = tex(600, 780, (g, w, h) => coverArt(S, g, w, h)), pageT = tex(600, 780, (g, w, h) => innerPage(S, g, w, h));
+    const coverT = tex(600, 780, (g, w, h) => coverArt(S, g, w, h), true, TXK), pageT = tex(600, 780, (g, w, h) => innerPage(S, g, w, h), true, TXK);
     const spineM = keepMat(null, S.bg), pagesM = keepMat(null, '#efe6d2');
     const body = new T.Mesh(new T.BoxGeometry(BKW - .012, BKH - .012, BKD - .008), [pagesM, spineM, pagesM, pagesM, keepMat(pageT), spineM]);
     body.position.set(.006, BKH / 2, 0); body.castShadow = true; grp.add(body);
@@ -961,7 +963,7 @@ async function start() {
   ];
   { const frameM = toon({ color: '#3a2a1e' }), standM = toon({ color: '#2b2b30' });
     ICONS.forEach((I, k) => {
-      const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'), r = rng(31 + k * 7);
+      const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d'), r = rng(31 + k * 7); g.scale(2, 2);
       g.fillStyle = '#efe7d6'; g.fillRect(0, 0, 256, 256);                                  // rice paper
       g.strokeStyle = 'rgba(60,45,30,.08)'; g.lineWidth = 2;
       for (let i = 0; i < 22; i++) { const y = r() * 256; g.beginPath(); g.moveTo(-8, y); g.quadraticCurveTo(128, y + (r() - .5) * 26, 264, y + (r() - .5) * 18); g.stroke(); }
@@ -981,7 +983,7 @@ async function start() {
         rr(40, 70, 176, 120, 12); g.fillStyle = PAPER; g.fill(); g.lineWidth = 7; g.strokeStyle = INK; g.stroke();
         g.lineWidth = 15; g.strokeStyle = RED; g.beginPath(); g.moveTo(54, 182); g.lineTo(54, 88); g.lineTo(128, 142); g.lineTo(202, 88); g.lineTo(202, 182); g.stroke();
       }
-      const tx = new T.CanvasTexture(c); tx.colorSpace = T.SRGBColorSpace; tx.anisotropy = Math.min(8, maxAniso);
+      const tx = new T.CanvasTexture(c); tx.colorSpace = T.SRGBColorSpace; tx.anisotropy = Math.min(16, maxAniso);
       const grp = new T.Group(), x = .27 + k * .23; grp.position.set(x, .806, -6.33); grp.rotation.y = .25; scene.add(grp);
       const tilt = new T.Group(); tilt.rotation.x = -.18; grp.add(tilt);
       const fr = new T.Mesh(new T.BoxGeometry(.19, .19, .014), frameM); fr.position.set(0, .105, -.008); fr.castShadow = true; tilt.add(fr);
@@ -2983,7 +2985,7 @@ async function start() {
       g.fillStyle = '#ece6d8'; g.font = 'italic 50px "PT Serif", Georgia, serif'; g.textAlign = 'center'; g.fillText(n, 52, 94);
       g.textAlign = 'left'; g.fillStyle = '#1c1e23'; fitFont(g, a, w - 150, 76, s => `italic ${s}px "PT Serif", Georgia, serif`); g.fillText(a, 130, 96);
       g.globalAlpha = .7; fitFont(g, b.toUpperCase(), w - 150, 27, s => `600 ${s}px Manrope, system-ui, sans-serif`); g.fillText(b.toUpperCase(), 132, 150);
-    });
+    }, true, TXK);
     const m = new T.Mesh(new T.PlaneGeometry(1, 1), new T.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false }));
     vs.add(m); return m;
   });
@@ -3018,14 +3020,14 @@ async function start() {
   // the board, wiped and rewritten in chalk with her card
   const cardT = tex(1024, 360, (g, w, h) => {
     g.clearRect(0, 0, w, h); g.fillStyle = 'rgba(245,245,235,.95)'; g.strokeStyle = 'rgba(245,245,235,.92)'; g.lineCap = 'round';
-    const line = (txt, y, size) => { fitFont(g, txt, 620, size, s => `500 ${s}px Caveat, cursive`); g.fillText(txt, 150, y); };
-    line('Айсұлу Карабаева', 112, 86);
+    const line = (txt, y, size, wt = 700) => { fitFont(g, txt, 620, size, s => `${wt} ${s}px Caveat, cursive`); g.fillText(txt, 150, y); };
+    line('Айсұлу Карабаева', 112, 86, 500);
     g.lineWidth = 3; g.beginPath(); g.moveTo(148, 130); g.quadraticCurveTo(370, 140, 590, 126); g.stroke();
     const yrs = new Date().getFullYear() - 2003;
-    line('Тарих пәнінің мұғалімі · 5–11 сыныптар', 190, 48);
-    line('Ұлықбек атындағы №29 мектеп', 252, 40); line('Еңбек өтілі ' + yrs + ' жыл · 2003 жылдан', 312, 40);
+    line('Тарих пәнінің мұғалімі · 5–11 сыныптар', 190, 52);
+    line('Ұлықбек атындағы №29 мектеп', 252, 48); line('Еңбек өтілі ' + yrs + ' жыл · 2003 жылдан', 312, 48);
     const gx = w - 150, gy = 120; g.lineWidth = 2.5; g.beginPath(); g.arc(gx, gy, 62, 0, 7); g.ellipse(gx, gy, 26, 62, 0, 0, 7); g.moveTo(gx - 62, gy); g.lineTo(gx + 62, gy); g.ellipse(gx, gy - 28, 55, 9, 0, 0, 7); g.ellipse(gx, gy + 28, 55, 9, 0, 0, 7); g.stroke();
-  });
+  }, true, tier ? 3 : 2);
   const cardM = new T.ShaderMaterial({
     transparent: true, depthWrite: false, uniforms: { uMap: { value: cardT }, uE: { value: 0 }, uR: { value: 0 } },
     vertexShader: `varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
@@ -3054,7 +3056,7 @@ async function start() {
       float lum(vec2 uv){ return dot(pow(texture2D(tC,uv).rgb,vec3(.4545)),vec3(.3,.59,.11)); }
       void main(){
         vec2 sc=vUv/uPx;
-        vec2 w=(vec2(vn(sc*.045),vn(sc*.045+17.))-.5)*uPx*(uSharp<.5?2.:uSharp<1.5?.7:0.);
+        vec2 w=(vec2(vn(sc*.045),vn(sc*.045+17.))-.5)*uPx*(uSharp<.5?2.:uSharp<1.5?.7:0.)*(1.-.85*uCol);   // hold still at the end, so the words on the board and books read clean
         vec2 uv=vUv+w;
         vec4 raw=texture2D(tC,uv); vec3 c=pow(raw.rgb,vec3(.4545));
         float l=dot(c,vec3(.3,.59,.11));
@@ -3079,7 +3081,7 @@ async function start() {
         col*=mix(vec3(1.),tn,clamp(wk,0.,1.));
         col=mix(col,uRed*(.6+.55*l),red*.95);
         float keep=(1.-raw.a)*uCol;
-        if(keep>0.){ vec3 cc=c*(1.-e*.8)*(1.-.55*smoothstep(.42,.9,length(q*vec2(1.,.85)))); col=mix(col,cc,keep); }
+        if(keep>0.){ vec3 cc=pow(texture2D(tC,vUv).rgb,vec3(.4545))*(1.-e*.8)*(1.-.55*smoothstep(.42,.9,length(q*vec2(1.,.85)))); col=mix(col,cc,keep); }
         col*=1.-(uSharp<.5?.05:uSharp<1.5?.02:0.)+(uSharp<.5?.07:uSharp<1.5?.03:0.)*h21(floor(gl_FragCoord.xy*.5));
         gl_FragColor=vec4(col,1.); }`
   });

@@ -7,7 +7,7 @@
 <meta name="claude:search" content="A cinematic scroll-driven shot drawn in black sumi-e ink, in Kazakh: a classroom where wind blows a red history book open, a dive into the Stone Age with mammoths and the first fire, a paper handscroll through Alexandria, ancient Rome, the Silk Road, the Great Wall and a ruined city of the Second World War ending on a poppy, then back out to a history teacher's card on the classroom board and a bookshelf of her lesson sites, each book with its own cover. Scroll, or hold the screen, mouse or Space to play.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,500;0,700;1,500&family=Caveat:wght@500&family=Manrope:wght@400;600&family=Montserrat:wght@600;800&family=PT+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,500;0,700;1,500&family=Caveat:wght@500&family=Manrope:wght@400;600&family=Montserrat:wght@600;800&family=PT+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Yuji+Syuku&text=%E5%8F%B2&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--paper:#ece6d8;--ink:#1c1e23;--red:#c8372d}
@@ -66,8 +66,11 @@ body{font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
 #load p{margin:0;font:italic 24px/1 'PT Serif',Georgia,serif;color:#e9e0cc;opacity:.85}
 #load.gone{opacity:0;pointer-events:none}
 footer{position:relative;z-index:4;background:var(--ink);color:var(--paper);padding:56px max(5vw,16px,env(safe-area-inset-left)) 64px;text-align:left}
-footer p{margin:0 0 10px;font:400 15px/1.5 Manrope,system-ui,sans-serif;opacity:.75;max-width:46ch}
-footer a{font:italic 26px/1.2 'PT Serif',Georgia,serif;color:var(--paper);text-decoration:none;border-bottom:1px solid rgba(236,230,216,.35)}
+footer p{margin:0 0 8px;font:400 12px/1.6 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.02em;opacity:.65;max-width:60ch}
+footer .mails{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;font:400 13px/1.6 'JetBrains Mono',ui-monospace,monospace}
+footer .mails span{opacity:.4}
+footer a{color:var(--paper);text-decoration:none;border-bottom:1px solid rgba(236,230,216,.4)}
+footer a:hover{border-bottom-color:currentColor}
 footer a:focus-visible{outline:2px solid var(--red);outline-offset:4px}
 .nogl #stage,.nogl #hint,.nogl #vig{display:none}
 .nogl #track{height:auto;min-height:100vh;display:grid;place-items:center;padding:24px;background:linear-gradient(#7fb2e8,#f3d9b5)}
@@ -91,7 +94,7 @@ footer a:focus-visible{outline:2px solid var(--red);outline-offset:4px}
 <main id="track"></main>
 <footer>
 <p>Contact for permission to use, copyright, or any communication purposes</p>
-<a href="mailto:sheinorshin@gmail.com">sheinorshin@gmail.com</a>
+<div class="mails"><a href="mailto:sheinorshin@gmail.com">sheinorshin@gmail.com</a><span>·</span><a href="mailto:givencursemail@gmail.com">givencursemail@gmail.com</a><span>·</span><a href="mailto:mailfortrashcontent@gmail.com">mailfortrashcontent@gmail.com</a></div>
 </footer>
 <script src="three.min.js"></script>
 <script>
@@ -949,6 +952,43 @@ async function start() {
     dk(.012, .012, .15, '#1c1c22', 1.02, .82, -6.58, .5);
     dk(.3, .05, .22, '#3b3f4a', 1.45, .83, -6.75, -.12); dk(.28, .045, .21, '#ece6d8', 1.45, .878, -6.75, .05); dk(.29, .05, .22, '#5a4a3c', 1.44, .925, -6.76, -.04);
     const cup = new T.Mesh(new CylG(.04, .035, .1, 16), toon({ color: '#ece8df' })); cup.position.set(.35, .855, -6.72); cup.castShadow = true; scene.add(cup); }
+  // three small ink tiles at the front of her desk: YouTube, Instagram, mail. No words, just the marks. Hover lifts one; a click opens it.
+  // url: null = not filled in yet (the tile shows, but is not a link)
+  const ICONS = [
+    { kind: 'yt', name: 'YouTube', url: 'https://www.youtube.com/@aisulukarabaeva8603' },
+    { kind: 'ig', name: 'Instagram', url: 'https://www.instagram.com/a.karabayeva80/' },
+    { kind: 'gm', name: 'Gmail', url: 'mailto:aisulukarabaeva393@gmail.com' },
+  ];
+  { const frameM = toon({ color: '#3a2a1e' }), standM = toon({ color: '#2b2b30' });
+    ICONS.forEach((I, k) => {
+      const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'), r = rng(31 + k * 7);
+      g.fillStyle = '#efe7d6'; g.fillRect(0, 0, 256, 256);                                  // rice paper
+      g.strokeStyle = 'rgba(60,45,30,.08)'; g.lineWidth = 2;
+      for (let i = 0; i < 22; i++) { const y = r() * 256; g.beginPath(); g.moveTo(-8, y); g.quadraticCurveTo(128, y + (r() - .5) * 26, 264, y + (r() - .5) * 18); g.stroke(); }
+      const INK = '#16161b', RED = '#c63a2f', PAPER = '#f6f1e7';
+      const rr = (x, y, w, h, q) => { g.beginPath(); g.moveTo(x + q, y); g.arcTo(x + w, y, x + w, y + h, q); g.arcTo(x + w, y + h, x, y + h, q); g.arcTo(x, y + h, x, y, q); g.arcTo(x, y, x + w, y, q); g.closePath(); };
+      g.lineCap = g.lineJoin = 'round';
+      if (I.kind === 'yt') {
+        rr(38, 66, 180, 124, 34); g.fillStyle = RED; g.fill(); g.lineWidth = 7; g.strokeStyle = INK; g.stroke();
+        g.fillStyle = PAPER; g.beginPath(); g.moveTo(108, 98); g.lineTo(108, 158); g.lineTo(160, 128); g.closePath(); g.fill();
+      } else if (I.kind === 'ig') {
+        const gr = g.createLinearGradient(40, 216, 216, 40); gr.addColorStop(0, '#d9a441'); gr.addColorStop(.5, RED); gr.addColorStop(1, '#8a3a6e');
+        rr(46, 46, 164, 164, 48); g.fillStyle = gr; g.fill(); g.lineWidth = 7; g.strokeStyle = INK; g.stroke();
+        g.lineWidth = 14; g.strokeStyle = PAPER; rr(76, 76, 104, 104, 30); g.stroke();
+        g.beginPath(); g.arc(128, 128, 26, 0, 7); g.stroke();
+        g.fillStyle = PAPER; g.beginPath(); g.arc(160, 96, 8, 0, 7); g.fill();
+      } else {
+        rr(40, 70, 176, 120, 12); g.fillStyle = PAPER; g.fill(); g.lineWidth = 7; g.strokeStyle = INK; g.stroke();
+        g.lineWidth = 15; g.strokeStyle = RED; g.beginPath(); g.moveTo(54, 182); g.lineTo(54, 88); g.lineTo(128, 142); g.lineTo(202, 88); g.lineTo(202, 182); g.stroke();
+      }
+      const tx = new T.CanvasTexture(c); tx.colorSpace = T.SRGBColorSpace; tx.anisotropy = Math.min(8, maxAniso);
+      const grp = new T.Group(), x = .27 + k * .23; grp.position.set(x, .806, -6.33); grp.rotation.y = .25; scene.add(grp);
+      const tilt = new T.Group(); tilt.rotation.x = -.18; grp.add(tilt);
+      const fr = new T.Mesh(new T.BoxGeometry(.19, .19, .014), frameM); fr.position.set(0, .105, -.008); fr.castShadow = true; tilt.add(fr);
+      const pic = new T.Mesh(new T.PlaneGeometry(.17, .17), new T.MeshBasicMaterial({ map: tx, toneMapped: false })); pic.position.set(0, .105, .0005); tilt.add(pic);
+      const st = new T.Mesh(new T.BoxGeometry(.012, .12, .012), standM); st.position.set(0, .055, -.055); st.rotation.x = .5; grp.add(st);
+      Object.assign(I, { grp, pic, a: 0, box: [0, 0, 0, 0], y0: .806 });
+    }); }
   const mom = person({ face: { lash: 1, lip: '#a9574e', mouth: 'smile', blush: 1, brow: -.2, ew: .105, eh: .042, bw: .03, look: [.5, .4] }, h: 1.62, top: '#26262c', bottom: '#d8cdbb', legs: '#d8cdbb', shoe: '#2c2b2e', hair: 'bob', short: true, peplum: true, earrings: true,
     torso: [[.125, -.07], [.13, .04], [.098, .15], [.138, .28], [.15, .36], [.118, .43], [.05, .465]],
     spine: [.12, -.1, 0], neck: [.02, -.2, 0], head: [.1, -.25, .05],
@@ -3198,7 +3238,7 @@ async function start() {
     if (endAsp === asp) return; endAsp = asp;
     if (asp >= 1.2) frameOn(-3.1, 2.7, 1.72, CARD_P, CARD_L); else frameOn(-2.4, 1.45, 1.7, CARD_P, CARD_L);
     narrow = asp < 1.1; html0.classList.toggle('narrow', narrow);
-    if (!narrow) { frameOn(-5.4, 2.05, 1.5, SHELF_P, SHELF_L); ovFov = fovFor(42, asp); }
+    if (!narrow) { frameOn(-5.5, 2.6, 1.42, SHELF_P, SHELF_L); ovFov = fovFor(42, asp); }
     else { // a phone: shelf, her and the desk in one frame; a swipe goes in to the shelf or to the card
       const half = 4.05, cx = -1.38, tH = Math.min(Math.tan(43 * deg) * asp, Math.tan(37 * deg)), d = Math.max(6.2, half / tH);
       ovFov = 2 * Math.atan(Math.tan(Math.atan(half / d)) / asp) / deg;
@@ -3222,7 +3262,8 @@ async function start() {
   addEventListener('touchend', e => { if (!wOk || !e.changedTouches.length) return; wOk = false;
     const dx = e.changedTouches[0].clientX - wx, dy = e.changedTouches[0].clientY - wy;
     if (performance.now() - wt < 800 && Math.abs(dx) > 40 && Math.abs(dx) > 1.4 * Math.abs(dy)) swipeTo(dx > 0 ? -1 : 1); }, { passive: true });
-  const bkA = SITES.map((S, i) => {
+  const YI = SITES.length;
+  const mkA = (S, i) => {
     const a = document.createElement('a'); a.href = S.url; a.target = '_blank'; a.rel = 'noopener'; a.className = 'bk';
     a.innerHTML = '<span></span>'; a.firstChild.textContent = S.title + ', ' + S.sub; shelfEl.appendChild(a);
     a.addEventListener('pointerdown', e => { lastPT = e.pointerType; });
@@ -3231,6 +3272,18 @@ async function start() {
     a.addEventListener('focus', () => { selB = i; }); a.addEventListener('blur', () => { if (selB === i) selB = -1; });
     a.addEventListener('click', e => { if (lastPT !== 'mouse' && selB !== i) { e.preventDefault(); selB = i; } lastPT = 'mouse'; });
     return a;
+  };
+  const bkA = SITES.map(mkA);
+  // the desk tiles open on the first tap (they carry no caption to read first)
+  const icA = ICONS.map((I, k) => {
+    const a = document.createElement('a'), i = YI + k; a.className = 'bk ic'; a.setAttribute('aria-label', I.name);
+    if (I.url) { a.href = I.url; if (!I.url.startsWith('mailto:')) { a.target = '_blank'; a.rel = 'noopener'; } } else { a.setAttribute('aria-disabled', 'true'); a.style.display = 'none'; }
+    shelfEl.appendChild(a);
+    a.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') selB = i; });
+    a.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && selB === i) selB = -1; });
+    a.addEventListener('focus', () => { selB = i; }); a.addEventListener('blur', () => { if (selB === i) selB = -1; });
+    a.addEventListener('pointerdown', () => { selB = i; });
+    return a;
   });
   addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse' && !(e.target.closest && e.target.closest('#shelf'))) selB = -1; }, { passive: true });
   function shelfTick(dt) {
@@ -3238,6 +3291,9 @@ async function start() {
     if (evA !== evT) { const n = evA + (evT - evA) * (1 - Math.exp(-dt * 4.5)); evA = Math.abs(evT - n) < .002 ? evT : n; moving = true; }
     books.forEach((b, i) => { const want = shelfOn && selB === i ? 1 : 0, na = b.a + (want - b.a) * (1 - Math.exp(-dt * 7));
       b.a = Math.abs(want - na) < .002 ? want : na; if (b.a !== want) moving = true; });
+    ICONS.forEach((I, k) => { const want = shelfOn && selB === YI + k ? 1 : 0, na = I.a + (want - I.a) * (1 - Math.exp(-dt * 8));
+      I.a = Math.abs(want - na) < .002 ? want : na; if (I.a !== want) moving = true;
+      const e = sm(I.a); I.grp.scale.setScalar(1 + .14 * e); I.grp.position.y = I.y0 + .025 * e; });
     if (moving) shadowDirty = true;
     return moving || capB !== selB;
   }
@@ -3265,14 +3321,22 @@ async function start() {
       const el = bkA[i]; el.style.transform = `translate3d(${x0.toFixed(1)}px,${y0.toFixed(1)}px,0)`; el.style.width = (x1 - x0).toFixed(1) + 'px'; el.style.height = (y1 - y0).toFixed(1) + 'px';
       b.box = [x0, y0, x1, y1];
     });
+    ICONS.forEach((I, k) => { I.pic.updateMatrixWorld(true); let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+      for (const [x, y] of [[-.095, -.095], [.095, -.095], [-.095, .095], [.095, .095]]) {
+        cpt.set(x, y, 0).applyMatrix4(I.pic.matrixWorld).project(cam);
+        const sx = (cpt.x + 1) / 2 * W, sy = (1 - cpt.y) / 2 * H; x0 = Math.min(x0, sx); x1 = Math.max(x1, sx); y0 = Math.min(y0, sy); y1 = Math.max(y1, sy); }
+      const raw = x1 - x0, m = Math.min(Math.max(0, 40 - raw) / 2, .13 * raw);   // grow small targets, never into the next tile
+      x0 -= m; x1 += m; y0 -= m; y1 += m;
+      const el = icA[k]; el.style.visibility = raw < 24 ? 'hidden' : '';   // too far away to tap (phone overview): swipe to her card first
+      el.style.transform = `translate3d(${x0.toFixed(1)}px,${y0.toFixed(1)}px,0)`; el.style.width = (x1 - x0).toFixed(1) + 'px'; el.style.height = (y1 - y0).toFixed(1) + 'px'; I.box = [x0, y0, x1, y1]; });
     if (capB !== selB) {
       capB = selB;
-      if (selB < 0) capEl.classList.remove('on');
+      if (selB < 0 || selB >= YI) capEl.classList.remove('on');
       else { const S = SITES[selB]; capEl.children[0].textContent = S.title; capEl.children[1].textContent = S.sub;
         capEl.children[2].textContent = lastPT === 'mouse' ? 'Ашу үшін басыңыз ↗' : 'Ашу үшін тағы басыңыз ↗';
         capEl.classList.add('on'); capW = capEl.offsetWidth || 220; capH = capEl.offsetHeight || 80; }
     }
-    if (selB >= 0) { const [x0, y0, x1] = books[selB].box;
+    if (selB >= 0 && selB < YI) { const [x0, y0, x1] = books[selB].box;
       const x = clamp((x0 + x1) / 2 - capW / 2, 8, W - capW - 8), y = Math.max(8, y0 - capH - 14);
       capEl.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0)`; }
   }
